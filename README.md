@@ -24,7 +24,6 @@ Your save is read inside your own browser. It is never uploaded anywhere.
 
 ## Notes
 - Made for Necesse 1.4. Since 1.4, the game generates every unexplored area the 1.4 way, older worlds included, so the viewer does the same.
-- To use it offline, download `necesse-map-viewer.html` from the [latest release](https://github.com/Tacitts/necesse-map-viewer/releases/latest). It is the whole viewer in one file and opens straight from your computer.
 
 ## How the code is laid out
 | Path | What it is |
@@ -42,5 +41,5 @@ Your save is read inside your own browser. It is never uploaded anywhere.
 | `data/` | Game data the generator and viewer use: presets, loot tables, names, map colours, biome rules. |
 | `images/` | Item icons and the site icons. |
 
-The site needs to be served over the web (as GitHub Pages does), because the background workers load the generator files; opening `index.html` from a downloaded copy of the repository will not work. Use the release file for that.
+The site needs to be served over the web (as GitHub Pages does), because the background workers load the generator files; opening `index.html` from a downloaded copy of the repository will not work.
  
