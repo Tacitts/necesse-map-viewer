@@ -81,7 +81,7 @@
     function decoObj(stack, level) {
       if (!G.decoReady || !stack.decoratedRegion) return null;
       var deep = level === 'deepcave', C = stack._decoCache || (stack._decoCache = {}), cache = C[level] || (C[level] = new Map());
-      var base = level === 'surface' ? function (x, y) { return [SURF_T[stack.surfaceIndex(x, y, 1)], 'air']; }
+      var base = level === 'surface' ? function (x, y) { return stack.surfaceBase(x, y); }
                                      : function (x, y) { var to = stack.caveTileObject(x, y, deep, 1); return [TN[to[0]], ON[to[1]]]; };
       // the finished decoration where the viewer already worked it out, else the region's own pass (no neighbours: ten times cheaper)
       var ids = C['ids:' + level] || (C['ids:' + level] = new Map());
@@ -98,7 +98,6 @@
         return e.a[((gy & 15) << 4) | (gx & 15)];
       };
     }
-    var SURF_T = ['watertile', 'watertile', 'grasstile', 'plainsgrasstile', 'sandtile', 'swampgrasstile', 'snowtile', 'icetile'];
     // the parts of the decoration's multi-tile objects (StaticMultiTile, as the biomes place them): id -> [master id, dx, dy, w, h]
     var MPART = null;
     function multiParts() {
@@ -128,15 +127,15 @@
       return s;
     }
     Object.keys(SD.sets).forEach(function (k) { var d = SD.sets[k]; var p = parseOps(d.ops); p.name = k; p.cls = k.split('.')[0]; p.f = d.fields; PSETS[k] = p; });
-    function setReplace(from, to, p) {      // PresetSet.replaceWith, with identity by name
+    function setReplace(from, to, p, noTiles) {      // PresetSet.replaceWith(set, preset, replaceTiles = !noTiles), with identity by name
       if (typeof from === 'string') from = PSETS[from]; if (typeof to === 'string') to = PSETS[to];
       var fa = from.name || from.ref, ta = to.name || to.ref;
       if (fa && fa !== '?' && fa === ta) return p;
       pairs(from.o, to.o, function (a, b) { p.replaceNonEmptyObjects(a, b); });
-      pairs(from.t, to.t, function (a, b) { p.replaceNonEmptyTiles(a, b); });
+      if (!noTiles) pairs(from.t, to.t, function (a, b) { p.replaceNonEmptyTiles(a, b); });
       if (from.n && to.n) for (var i = 0; i < from.n.length && i < to.n.length; i++) {
         var A = from.n[i], Bn = to.n[i]; if (!A || !Bn) continue;
-        for (var j = 0; j < A.length && j < Bn.length; j++) if (A[j].cls === Bn[j].cls) setReplace(A[j], Bn[j], p);
+        for (var j = 0; j < A.length && j < Bn.length; j++) if (A[j].cls === Bn[j].cls) setReplace(A[j], Bn[j], p, noTiles);
       }
       return p;
     }
@@ -271,7 +270,7 @@
     var BIO = G.PresetEngine.VD.biomeIDs || { forest: 1, plains: 2, desert: 3, swamp: 4, snow: 5 };
     var CHESTROOM = {
       cave: { def: [['stone', 'wood'], 'basicCaveChest', [['stonefloor', 'stonebrickfloor']]],
-        2: [['dryad', 'granite'], 'plainsCaveChest', [['stonefloor', 'stonebrickfloor']]],
+        2: [['dryad', 'granite'], 'plainsCaveChest', [['granitefloor', 'granitebrickfloor']]],
         3: [['sandstone', 'wood'], 'desertCaveChest', [['stonefloor', 'stonebrickfloor'], ['sandstonefloor', 'sandstonebrickfloor']]],
         4: [['swampStone', 'wood'], 'swampCaveChest', [['stonefloor', 'stonebrickfloor'], ['swampstonefloor', 'swampstonebrickfloor']]],
         5: [['snowStone', 'ice', 'wood'], 'snowCaveChest', [['stonefloor', 'stonebrickfloor'], ['snowstonefloor', 'snowstonebrickfloor']]] },
@@ -895,7 +894,7 @@
       var C = G._internal.C(), st = L.st, b;
       if (level === 'cave' || level === 'deepcave') { b = C.caveBiomes[st.getLazyBiomeID(x, y)]; return level === 'cave' ? b.caveTile : b.deepTile; }
       b = C.surface.biomes[st.getExpensiveBiomeID(x, y)] || C.surface.biomes[1];
-      return TID[E.GROUND_NAMES[b.preventsBeach ? b.terrain : b.beach]];
+      return TID[C.surface.tiles[b.preventsBeach ? b.terrain : b.beach]];
     }
     E.EXTRA_APPLY.gpshore = function (a, L, x, y) {
       for (var i = x + Math.min(a.x0, a.x1); i <= x + Math.max(a.x0, a.x1); i++) for (var j = y + Math.min(a.y0, a.y1); j <= y + Math.max(a.y0, a.y1); j++)
@@ -915,7 +914,7 @@
           var to = args[e[1] - 1]; if (!to || !/Set\./.test(to)) return;
           if (/^CropSet\./.test(e[0])) return;   // CropSet.replaceWith leaves the crops as they are in the game
           if (GP_EXTRA[cls] && GP_EXTRA[cls].skip && GP_EXTRA[cls].skip(e[0], ctx)) return;
-          setReplace(e[0], to, pr);
+          setReplace(e[0], to, pr, cls === 'LargeTempleRuins' && /^ChestRoomSet\./.test(e[0]));   // 1.4: replaceWith(..., false)
         });
         if (GP_EXTRA[cls]) { var res = (GP_EXTRA[cls].after || GP_EXTRA[cls])(pr, r, ctx); if (res) pr = res; }
         if (spec.shore) { var W = pr.w, H = pr.h, ev = function (s) { return Function('W', 'H', 'return ' + s)(W, H); };
@@ -976,6 +975,21 @@
       if (b === 'swamp') repObj(pr, 'blueflowerpatch', 0);
     };
     GP_EXTRA.SmallCaveHomeRuin = function (pr, r, ctx) { var b = biomeOf(ctx); if (b === 'snow') repObj(pr, 'crate', 'snowcrate'); else if (b === 'swamp') repObj(pr, 'crate', 'swampcrate'); };
+    GP_EXTRA.AbandonedFountain = function (pr, r, ctx) {   // AbandonedFountainPreset: stepping stones, hedges and floor partly worn away
+      var hs = PSETS[ctx.args[3]], hedge = hs && hs.f ? hs.f.hedge : -2, floor = TID.swampstonefloor, s1 = OID.mossysteppingstones, s2 = OID.largemossysteppingstone;
+      for (var x = 0; x < pr.w; x++) for (var y = 0; y < pr.h; y++) {
+        var k = x + y * pr.w, o = pr.obj[k];
+        if (o === s1 || o === s2) { if (r.getChanceD(0.5)) pr.obj[k] = 0; }
+        else if (o === hedge) { if (r.getChanceD(0.35)) pr.obj[k] = 0; }
+        if (pr.tiles[k] === floor && r.getChance(0.5)) pr.tiles[k] = -1;
+      }
+    };
+    GP_EXTRA.SwampyCaveLake = function (pr, r, ctx) {   // getPreset(...).randomlyReplaceObjects(glowcoral, ...): below the surface, each one is kept or removed at random
+      if (ctx.level === 'surface') return;
+      var gc = OID.glowcoral;
+      for (var i = 0; i < pr.obj.length; i++) { var v = r.nextInt(2) === 0 ? gc : 0; if (pr.obj[i] === gc) pr.obj[i] = v; }
+    };
+    GP_EXTRA.CrazedBlacksmithHideout = function (pr) { repObj(pr, 'sandstonedoor', 'sandstonedooropen'); };   // its sandstone doors stand open
     GP_EXTRA.CaveFountainHall = function (pr, r, ctx) {
       var b = biomeOf(ctx), to = b === 'forest' || b === 'plains' ? 'fountain' : b === 'swamp' ? 'overgrownfountain' : null;
       r.nextInt(1);   // getRandomHostileMobNameForBiomeLevelExcept draws a mob

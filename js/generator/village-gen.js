@@ -488,8 +488,7 @@
       }
     }
     var SAPLING_TILES = ['grasstile', 'overgrowngrasstile', 'swampgrasstile', 'overgrownswampgrasstile', 'plainsgrasstile', 'overgrownplainsgrasstile', 'dirttile', 'farmland', 'snowtile'];
-    var GROUND = ['watertile', 'watertile', 'grasstile', 'plainsgrasstile', 'sandtile', 'swampgrasstile', 'snowtile', 'icetile'];
-    function groundTile(stack, x, y) { return GROUND[stack.surfaceIndex(x, y, 1)] || 'grasstile'; }
+    function groundTile(stack, x, y) { return stack.surfaceBase(x, y)[0] || 'grasstile'; }
     function intBetween(r, a, b) { if (a === b) return a; var lo = Math.min(a, b), hi = Math.max(a, b); return r.nextInt(hi - lo + 1) + lo; }
 
     // The village's sets: what the placement check counted, as SurfaceVillageWorldPreset$1 does
@@ -555,7 +554,7 @@
     G.Village = { names: { tiles: TN, objects: ON }, generate: generate, villageSets: villageSets };
     G.PresetEngine = { Preset: Preset, Level: Level, skey: skey, applyToLevel: applyToLevel, runApply: runApply, EXTRA_APPLY: EXTRA_APPLY, MG: MG, Tickets: Tickets, fromMap: fromMap,
       replaceWith: replaceWith, SETS: SETS, TID: TID, OID: OID, TN: TN, ON: ON, MULTI: MULTI, groundTile: groundTile, validityPass: validityPass, placedOpen: placedOpen, intBetween: intBetween,
-      GROUND_NAMES: GROUND, PAINT: PAINT, CARPETS: CARPETS, POTS: POTS, FLOWERS: FLOWERS, SEEDS: SEEDS, VD: VD };
+      PAINT: PAINT, CARPETS: CARPETS, POTS: POTS, FLOWERS: FLOWERS, SEEDS: SEEDS, VD: VD };
   }
   var api = { install: install };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NecesseVillage = api;

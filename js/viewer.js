@@ -63,7 +63,7 @@ var PALS = { surface: SEED_PAL }, NAMES = { surface: COLOR_NAMES };
   PALS[lv] = GEN_C.levelPalettes[lv].palette.map(function (p) { return parseInt(p[0].slice(1), 16); });
   NAMES[lv] = {}; GEN_C.levelPalettes[lv].palette.forEach(function (p) { NAMES[lv][parseInt(p[0].slice(1), 16)] = p[1]; });
 });
-var DETAIL = {"surface": {"base": 8, "extra": [4548864, 7948823, 7619883, 16358222, 11942965, 8555416, 1072546, 12092181, 11549465, 8726028, 15391689, 12077850, 3100424, 5793587, 6501426, 8406175, 7160861, 5795374, 4408649, 13036031, 4931876, 5403845, 3247800], "table": {"2": [[0.4025, 8], [0.4342, 9], [0.462, 10], [0.4701, 11], [0.4778, 12], [0.4801, 13], [0.4822, 14]], "3": [[0.5666, 15], [0.583, 16], [0.5955, 17], [0.605, 18], [0.6138, 19], [0.6165, 13]], "4": [[0.0043, 20]], "5": [[0.519, 21], [0.5416, 22], [0.5477, 23], [0.5536, 24], [0.5593, 24], [0.565, 24], [0.5706, 24], [0.5737, 25], [0.5758, 26]], "6": [[0.0617, 27], [0.1054, 27], [0.1431, 27], [0.1787, 27], [0.2105, 28], [0.2188, 29], [0.2211, 30]]}}, "cave": {"base": 13, "extra": [5476185, 5005107, 6501426, 4165435, 3247800, 8555416, 5714966, 10572586, 11108458, 13013295, 7552315, 11975838, 13412718, 5793587, 3163978, 5997092, 7981536], "table": {"0": [[0.0784, 13], [0.0988, 14], [0.1121, 15], [0.1184, 16], [0.1212, 17], [0.1238, 18]], "1": [[0.0041, 18]], "2": [[0.0044, 17]], "3": [[0.008, 18], [0.011, 18]], "4": [[0.0391, 19], [0.0521, 20], [0.0632, 21], [0.0656, 22]], "5": [[0.0071, 23], [0.0098, 23]], "6": [[0.0165, 20], [0.0282, 21], [0.0317, 22], [0.0339, 23]], "7": [[0.011, 24], [0.0195, 25], [0.0229, 25]], "8": [[0.0057, 21], [0.0112, 20], [0.0138, 22]], "9": [[0.6197, 26], [0.6269, 27], [0.6301, 27]], "10": [[0.0087, 20], [0.0171, 21], [0.0241, 28], [0.0284, 22], [0.0305, 27]], "11": [[0.0152, 29], [0.0238, 17], [0.027, 17]], "12": [[0.0098, 20], [0.0166, 21], [0.0214, 22]]}}, "deepcave": {"base": 14, "extra": [10572586, 11108458, 13013295, 2634041, 11809341, 5395291, 14907456, 3818856, 10249758, 11163416, 6911809, 5794266, 35203], "table": {"5": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18]], "4": [[0.008, 19], [0.011, 19]], "7": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.041, 20]], "6": [[0.008, 21], [0.011, 21]], "9": [[0.01, 14], [0.02, 15], [0.025, 16], [0.029, 18]], "8": [[0.008, 22], [0.011, 22]], "11": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.043, 23]], "10": [[0.008, 24], [0.011, 24]], "13": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.043, 25]], "12": [[0.008, 26], [0.011, 26]]}}};
+var DETAIL = {"surface": {"base": 18, "extra": [4548864, 7948823, 7619883, 16358222, 11942965, 8555416, 1072546, 12092181, 11549465, 8726028, 15391689, 12077850, 3100424, 5793587, 6501426, 8406175, 7160861, 5795374, 4408649, 13036031, 4931876, 5403845, 3247800], "table": {"2": [[0.4025, 18], [0.4342, 19], [0.462, 20], [0.4701, 21], [0.4778, 22], [0.4801, 23], [0.4822, 24]], "3": [[0.5666, 25], [0.583, 26], [0.5955, 27], [0.605, 28], [0.6138, 29], [0.6165, 23]], "4": [[0.0043, 30]], "5": [[0.519, 31], [0.5416, 32], [0.5477, 33], [0.5536, 34], [0.5593, 34], [0.565, 34], [0.5706, 34], [0.5737, 35], [0.5758, 36]], "6": [[0.0617, 37], [0.1054, 37], [0.1431, 37], [0.1787, 37], [0.2105, 38], [0.2188, 39], [0.2211, 40]]}}, "cave": {"base": 13, "extra": [5476185, 5005107, 6501426, 4165435, 3247800, 8555416, 5714966, 10572586, 11108458, 13013295, 7552315, 11975838, 13412718, 5793587, 3163978, 5997092, 7981536], "table": {"0": [[0.0784, 13], [0.0988, 14], [0.1121, 15], [0.1184, 16], [0.1212, 17], [0.1238, 18]], "1": [[0.0041, 18]], "2": [[0.0044, 17]], "3": [[0.008, 18], [0.011, 18]], "4": [[0.0391, 19], [0.0521, 20], [0.0632, 21], [0.0656, 22]], "5": [[0.0071, 23], [0.0098, 23]], "6": [[0.0165, 20], [0.0282, 21], [0.0317, 22], [0.0339, 23]], "7": [[0.011, 24], [0.0195, 25], [0.0229, 25]], "8": [[0.0057, 21], [0.0112, 20], [0.0138, 22]], "9": [[0.6197, 26], [0.6269, 27], [0.6301, 27]], "10": [[0.0087, 20], [0.0171, 21], [0.0241, 28], [0.0284, 22], [0.0305, 27]], "11": [[0.0152, 29], [0.0238, 17], [0.027, 17]], "12": [[0.0098, 20], [0.0166, 21], [0.0214, 22]]}}, "deepcave": {"base": 14, "extra": [10572586, 11108458, 13013295, 2634041, 11809341, 5395291, 14907456, 3818856, 10249758, 11163416, 6911809, 5794266, 35203], "table": {"5": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18]], "4": [[0.008, 19], [0.011, 19]], "7": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.041, 20]], "6": [[0.008, 21], [0.011, 21]], "9": [[0.01, 14], [0.02, 15], [0.025, 16], [0.029, 18]], "8": [[0.008, 22], [0.011, 22]], "11": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.043, 23]], "10": [[0.008, 24], [0.011, 24]], "13": [[0.01, 14], [0.02, 15], [0.025, 16], [0.033, 17], [0.037, 18], [0.043, 25]], "12": [[0.008, 26], [0.011, 26]]}}};
 var PARENT = {};   // palette index -> ground color it belongs to (for highlight and hide)
 Object.keys(DETAIL).forEach(function (lv) {
   var D = DETAIL[lv]; PALS[lv] = PALS[lv].slice(0, D.base).concat(D.extra);
@@ -311,11 +311,20 @@ function decoPalette() {
     }
     // the ground and base rocks already have colours
     if (look) for (var k in look) { var id = +k.slice(1); map[(k[0] === 't' ? 't:' + TN[id] : 'o:' + ON[id])] = look[k]; }
-    else SURFACE_TILES.forEach(function (t, i) { if (map['t:' + t] === undefined && i !== 1) map['t:' + t] = i; });
+    else {
+      SURFACE_TILES.forEach(function (t, i) { if (map['t:' + t] === undefined && i !== 1 && i < GEN_C.surface.rockFrom) map['t:' + t] = i; });
+      Object.keys(GEN_C.surface.biomes).forEach(function (b) {   // the rock formations (1.4): their floor and rock
+        var sb = GEN_C.surface.biomes[b], cb = GEN_C.caveBiomes[b]; if (sb.rock === undefined) return;
+        var ft = GEN_C.caveTiles[cb.caveTile][0], ro = GEN_C.caveObjects[cb.caveRock][0];
+        if (map['t:' + ft] === undefined) map['t:' + ft] = sb.floor;
+        if (map['o:' + ro] === undefined) map['o:' + ro] = sb.rock;
+      });
+      add('t:graveltile', saveColor('graveltile', 'air'), pal[GEN_C.surface.biomes[1].floor]);
+    }
     Object.keys(BN).forEach(function (b) {
       var rules = GEN_DECO.rules[BN[b] + ':' + lv]; if (!rules) return;
       var ground, rock;
-      if (lv === 'surface') ground = pal[GEN_C.surface.biomes[b].terrain];
+      if (lv === 'surface') { ground = pal[GEN_C.surface.biomes[b].terrain]; rock = pal[GEN_C.surface.biomes[b].rock]; }
       else { var cb = GEN_C.caveBiomes[b]; ground = pal[look['t' + (lv === 'cave' ? cb.caveTile : cb.deepTile)]]; rock = pal[look['o' + (lv === 'cave' ? cb.caveRock : cb.deepRock)]]; }
       rules.forEach(function (r) {
         if (r.op !== 'place') return;
@@ -338,20 +347,19 @@ function decoPalette() {
 }
 var WORKER_SRC = 'importScripts(' + GEN_URLS.map(function (u) { return JSON.stringify(u); }).join(', ') + ');\n' + '(' + function () {
   var st = null, detail = null, dseed = 0, decoPal = null, TID = {}, OID = {}, VT = null, VO = null, decoCache = {};
-  var SURF = ['watertile', 'watertile', 'grasstile', 'plainsgrasstile', 'sandtile', 'swampgrasstile', 'snowtile', 'icetile'];
   // one 256 x 256 block, one sample per tile, with every biome placement rule applied: palette indices for the
   // picture, and the tile and object at each tile (indices into the village data names) for hover and search
   function decoBlock(level, x0, y0) {
     var n = 256, idx = new Uint8Array(n * n), tt = new Uint8Array(n * n), oo = new Uint16Array(n * n), pal = decoPal[level];
     var DC = st._decoCache || (st._decoCache = {}), deep = level === 'deepcave', cache = DC[level] || (DC[level] = new Map());   // shared with the structures, which see the decoration
-    var base = level === 'surface' ? function (x, y) { return [SURF[st.surfaceIndex(x, y, 1)], 'air']; }
+    var base = level === 'surface' ? function (x, y) { return st.surfaceBase(x, y); }
                                    : function (x, y) { var to = st.caveTileObject(x, y, deep, 1); return [VT[to[0]], VO[to[1]]]; };
     for (var ry = 0; ry < 16; ry++) for (var rx = 0; rx < 16; rx++) {
       var grx = (x0 >> 4) + rx, gry = (y0 >> 4) + ry, R = st.decoratedRegion(level, grx, gry, base, cache), BR = cache.get('b' + grx + ',' + gry);
       for (var k = 0; k < 256; k++) {
         var lx = rx * 16 + (k & 15), ly = ry * 16 + (k >> 4), i = ly * n + lx, gx = x0 + lx, gy = y0 + ly;
         var t = R.T[k], o = R.O[k], bt0 = BR.T[k], bt1 = BR.O[k], p = undefined, b;
-        if (level === 'surface') b = bt0 === 'watertile' ? st.surfaceIndex(gx, gy, 1) : pal['t:' + bt0];
+        if (level === 'surface') b = bt0 === 'watertile' ? st.surfaceIndex(gx, gy, 1) : bt1 !== 'air' ? pal['o:' + bt1] : pal['t:' + bt0];
         else b = bt1 !== 'air' ? pal['o:' + bt1] : pal['t:' + bt0];
         if (b === undefined) b = st.levelIndex(gx, gy, level, 1);
         if (o !== 'air' && o !== bt1) p = pal['o:' + o];
@@ -1194,7 +1202,7 @@ $('#objNext').addEventListener('click', function () { objStep(1); });
 $('#objPrev').addEventListener('click', function () { objStep(-1); });
 
 /* ---------- status ---------- */
-var SURFACE_TILES = ['watertile', 'watertile', 'grasstile', 'plainsgrasstile', 'sandtile', 'swampgrasstile', 'snowtile', 'icetile'];
+var SURFACE_TILES = GEN_C.surface.tiles;
 function tileName(id) { return TILE_NAMES.tiles[id] || TILE_NAMES.objects[id] || itemName(id); }
 function objectName(id) { return TILE_NAMES.objects[id] || itemName(id); }
 // what is at a tile: the save where it has been explored, otherwise the structures and terrain made from the seed

@@ -6,7 +6,7 @@ A map viewer for Necesse worlds that runs entirely in your browser.
 
 ## What it does
 - Shows your saved world on the Surface, Cave and Deep Cave layers.
-- Fills in the areas you haven't explored yet from your world's seed, using a port of the game's own world generator (game version 1.3.3).
+- Fills in the areas you haven't explored yet from your world's seed, using a port of the game's own world generator (game version 1.4).
 - Marks villages, pirate villages, dungeon entrances, boss arenas, crypts, temples, mines and other structures.
 - Draws those structures tile by tile in unexplored areas too, on all three layers, matching what the game will generate there.
 - Shows chests and their contents, including chests in unexplored areas, with an item search.
@@ -23,7 +23,7 @@ Your save is read inside your own browser. It is never uploaded anywhere.
 [Report it here](https://github.com/Tacitts/necesse-map-viewer/issues/new) (a GitHub account is needed), or use **Report a problem** at the top right of the viewer, which fills in your browser and where you were looking on the map. Say what you expected to see, and include the x and y from the bar at the bottom if it is about one spot on the map.
 
 ## Notes
-- Made for Necesse 1.3.3. Other versions may generate slightly differently.
+- Made for Necesse 1.4. Since 1.4, the game generates every unexplored area the 1.4 way, older worlds included, so the viewer does the same.
 - To use it offline, download `necesse-map-viewer.html` from the [latest release](https://github.com/Tacitts/necesse-map-viewer/releases/latest). It is the whole viewer in one file and opens straight from your computer.
 
 ## How the code is laid out
