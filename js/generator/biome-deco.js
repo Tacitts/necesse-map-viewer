@@ -75,6 +75,14 @@
 
     // One region's decoration. base(x, y) -> [tile, object] (names, 'air' for none) for any tile, inside or out.
     // Returns { T, O } for the 16 x 16 tiles of the region (index (y << 4) | x).
+    // SwampBiome.isOneTileFromWater (1.4, bamboo): water two tiles away, but none right next to it
+    function oneTileFromWater(st, x, y) {
+      var near = false;
+      for (var dx = -2; dx <= 2; dx++) for (var dy = -2; dy <= 2; dy++) {
+        if ((dx || dy) && st.isSurfaceExpensiveWater(x + dx, y + dy)) { if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) return false; near = true; }
+      }
+      return near;
+    }
     G.BiomeStack.prototype.decorateRegion = function (level, rx, ry, base, outside, loaded) {
       outside = outside || base; loaded = loaded || function () { return true; };
       var st = this, x0 = rx * 16, y0 = ry * 16, T = new Array(256), O = new Array(256), B = new Int32Array(256), biomes = [], spill = [];
@@ -193,6 +201,7 @@
                 case 'tilefn': var tf = tileField(tt[2]); ok = T[k2] === tf || T[k2] === OVERGROWN[tf]; break;
                 case 'isSurfaceOcean': case 'onlyOnWater': ok = st.isSurfaceOcean ? st.isSurfaceOcean(x, y) : false; break;
                 case 'testclass': ok = !(liquidReady && isSalt(x, y)); break;   // isFreshWaterByRegion
+                case 'testfn': ok = tt[1] === 'isOneTileFromWater' ? oneTileFromWater(st, x, y) : false; break;
                 default: ok = false;
               }
             }
@@ -271,7 +280,7 @@
         if (level !== 'surface') {
           var lavaAt = function (x, y) { var nx = x >> 4, ny = y >> 4; return (nx === rx && ny === ry ? T[((y & 15) << 4) | (x & 15)] : raw(nx, ny).T[((y & 15) << 4) | (x & 15)]) === 'lavatile'; };
           for (var k0 = 0; k0 < 256; k0++) {
-            if (T[k0] !== 'watertile') continue;
+            if (T[k0] !== 'watertile' && T[k0] !== 'spiritwatertile') continue;   // WaterTile and SpiritWaterTile.tickValid
             var wx = x0 + (k0 & 15), wy = y0 + (k0 >> 4), hot = false;
             for (dy = -1; dy <= 1 && !hot; dy++) for (dx = -1; dx <= 1; dx++) if ((dx || dy) && lavaAt(wx + dx, wy + dy)) { hot = true; break; }
             if (hot) {

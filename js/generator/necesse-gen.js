@@ -390,6 +390,34 @@
     return n > this.birthLimit ? best : this.death;
   };
 
+  // ---------- surface rock formations (1.4: SurfaceRockGeneratorLayer, NestedCellularAutomatonGeneratorLayer) ----------
+  // -1 rock, -2 its floor, else the parent (0 across the branch). Only where the ocean noise is high enough (inland).
+  var SurfaceRock = sub(Layer.prototype, function (seed, size, min, chance, floorSize, floorChance, ocean, minOcean) {
+    Layer.call(this, seed, 0); this.size = f(size); this.min = f(min); this.chance = f(chance);
+    this.floorSize = f(floorSize); this.floorChance = f(floorChance); this.ocean = ocean; this.minOcean = f(minOcean);
+  });
+  SurfaceRock.prototype.init = function (stack, parent, diff, worldSeed) { Layer.prototype.init.call(this, stack, parent, diff, worldSeed); this.noise = new Noise(this.getRandom(0, 0).nextInt()); };
+  SurfaceRock.prototype.sample = function (x, y) {
+    if (this.ocean.getValue(x, y) < this.minOcean) return this.getParent(x, y);
+    var s = this.getStackScale(), v = Math.abs(this.noise.simplex2Fractal(x / s * this.size, y / s * this.size, 4, 0.5));
+    if (v > this.min) return this.chance >= 1 || this.getRandom(x, y).getChance(this.chance) ? -1 : -2;
+    if (v > f(this.min - this.floorSize) && (this.floorChance >= 1 || this.getRandom(x, y).getChance(this.floorChance))) return -2;
+    return this.getParent(x, y);
+  };
+  var NestedCA = sub(Layer.prototype, function (deathLimit, birthLimit, alive, death) {
+    Layer.call(this, 0, 0); this.deathLimit = deathLimit; this.birthLimit = birthLimit; this.alive = alive; this.death = death;
+  });
+  NestedCA.prototype.rank = function (v) { var i = this.alive.indexOf(v); return i < 0 ? this.alive.length : i; };
+  NestedCA.prototype.sample = function (x, y) {
+    var adj = adjacent(this, x, y), rk = adj.map(this.rank, this), self = adj[4], sr = rk[4], A = this.alive;
+    for (var lv = 0; lv < A.length; lv++) {
+      var n = 0; for (var i = 0; i < 9; i++) if (rk[i] <= lv) n++;
+      var alive = self !== this.death && (sr <= lv || sr === A.length);
+      if (alive ? n >= this.deathLimit : n > this.birthLimit) return A[lv];
+    }
+    return this.death;
+  };
+
   var CaveLava = sub(Layer.prototype, function (seed, sizeModifier, maxValue) {
     Layer.call(this, seed, 0); this.sizeModifier = f(sizeModifier); this.maxValue = f(f(f(maxValue) * 2) - 1);
   });
@@ -455,6 +483,9 @@
     this.ocean = this.water.addLayer(new Ocean(80, 0.4, 0.45, 0.04));
     this.river = this.water.addLayer(new River(60, 0.3, 0.04, 0.05));
     this.water.addLayer(new SwampLand(90, 3.0, 0.42, 0.04, function (x, y) { return self.lazy.get(x, y); }));
+    this.surfaceRocks = st.addBranchingStack(new Stack(Math.imul(seed, prime(40))));
+    this.surfaceRocks.addLayer(new SurfaceRock(140, 1, 0.42, 0.5, 0.05, 0.4, this.ocean, 0.15));
+    for (i = 0; i < 2; i++) this.surfaceRocks.addLayer(new NestedCA(4, 3, [-1, -2], 0));
     for (i = 0; i < 4; i++) st.addLayer(new MostFrequentCA());
     this.main = st;
     var lazyGet = function (x, y) { return self.lazy.get(x, y); };
@@ -485,6 +516,16 @@
   // Palette index of the ground tile at (x, y), following SurfaceLevel.generateRegion:
   // water -> the biome's water tile, river/ocean beach -> beach tile (unless the biome prevents it), else terrain.
   // step > 1 is a coarse preview (skips the shallow-water check).
+  // the rock formations: -1 rock, -2 its floor, 0 none
+  BiomeStack.prototype.surfaceRock = function (x, y) { var v = this.surfaceRocks.get(x, y); return v < 0 ? v : 0; };
+  // SurfaceLevel.generateRegion's ground: [tile, object] names, rock formations included
+  BiomeStack.prototype.surfaceBase = function (x, y) {
+    var S = C.surface, i = this.surfaceIndex(x, y, 1);
+    if (i < S.rockFrom) return [S.tiles[i], 'air'];
+    var sp = S.biomes[this.getSpreadBiomeID(x, y)], cb = C.caveBiomes[this.getSpreadBiomeID(x, y)];
+    var gravel = gameRandom(Math.imul(this.seed, prime(50))).nextSeeded(x).nextSeeded(y).getChance(Math.fround(0.1));
+    return [gravel ? 'graveltile' : C.caveTiles[cb.caveTile][0], i === sp.rock ? C.caveObjects[cb.caveRock][0] : 'air'];
+  };
   BiomeStack.prototype.surfaceIndex = function (x, y, step) {
     var S = C.surface.biomes;
     if (this.isSurfaceExpensiveWater(x, y)) {
@@ -493,6 +534,7 @@
       return 0;
     }
     var sp = S[this.getSpreadBiomeID(x, y)];
+    if (sp.rock !== undefined) { var rk = this.surfaceRocks.get(x, y); if (rk < 0) return rk === -1 ? sp.rock : sp.floor; }
     // zoomed-out previews (step > 2) use the cheap lazy biome for the beach rule instead of the 4 smoothing passes
     var ex = step > 2 ? this.getLazyBiomeID(x, y) : this.getExpensiveBiomeID(x, y);
     if (this.isSurfaceOceanOrRiverBeach(x, y) && !S[ex].preventsBeach) return sp.beach;

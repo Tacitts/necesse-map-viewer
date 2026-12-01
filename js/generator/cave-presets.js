@@ -849,7 +849,7 @@
         var m = Math.min(dim[0], dim[1]);
         var lg = new LGWP(p[0] + (dim[0] / 2 | 0), p[1] + (dim[1] / 2 | 0)).addRandomArms(r, 13, fr(m / 2 - 10), fr(m / 2), 15, 18);
         if (!lg.inBounds(this)) continue;
-        var main = this.addPreset('charredforest', [[p[0], p[1], dim[0], dim[1]]], [], null);
+        // 1.4: no preset for the whole forest any more, only its region pieces (so later presets in the region shift down one index)
         var gen = new RegionTiles();
         (lg.armBounds || []).forEach(function (b) { for (var rx = b.minX >> 4; rx <= b.maxX >> 4; rx++) for (var ry = b.minY >> 4; ry <= b.maxY >> 4; ry++) gen.addRegion(rx, ry); });
         var root = lg.lg, pts = new PSet();
