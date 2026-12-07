@@ -1,6 +1,6 @@
 # Maintaining the Necesse Map Viewer
 
-These are notes for whoever works on this project next, a person or an AI assistant. They cover what the project is, how it is put together, how to change it safely, and how to update it for a new Necesse version. Read this file first, then the README.
+These are notes for whoever works on this project next, a person or an AI assistant. They cover what the project is, how it is put together, how to change it safely, and how to update it for a new Necesse version. Read this file first, then the main README in the repo root, then [tools/README.md](tools/README.md).
 
 ## The short version
 
@@ -71,7 +71,7 @@ For interface work, styles, wording and bug fixes, edit the files here directly.
 The aim is that unexplored areas in the viewer match what the game itself generates. This is the workflow used for the 1.4 update.
 
 1. **Get the new game files.** They are in the Steam folder: `C:\Program Files (x86)\Steam\steamapps\common\Necesse\Necesse.jar` (the code) and `res.data` (textures, needed only for icons).
-2. **Find what changed.** Compare the old and new jar entry by entry, by CRC, to list the changed and added classes. Decompile only those, with CFR or `javap -c -p`, and diff old against new. The packages that matter are:
+2. **Find what changed.** `tools/scripts/jardiff.py old.jar new.jar` lists the changed and added classes. Decompile only those with `tools/scripts/jdec.py` (or CFR) and diff old against new. The packages that matter are:
    - `necesse/engine/world/**`: the generator, biome generator layers, world presets, `WorldEntity`, `SpawnTileFinder`;
    - `necesse/level/maps/biomes/**`: biome decoration rules;
    - `necesse/level/maps/presets/**`, including `set/`: structures and material sets;
@@ -81,8 +81,8 @@ The aim is that unexplored areas in the viewer match what the game itself genera
 
    Changes elsewhere, such as mobs, UI or networking, don't affect the map. Read the patch notes too, but trust the code over them.
 3. **Port the changes** into `js/generator/*`, keeping the game's order of random draws. Most bugs come from drawing random numbers in a different order, or a different number of times, than the game does.
-4. **Re-export changed data.** These are small Java programs, run with the game jar on the classpath, that read the game's own registries and classes and write JSON: the registry name lists, map colours, item list, loot tables, preset sets and generation preset set lists. Turn the JSON into `data/*.js` in the format above, remapping IDs by name. Biome rules come from the decompiled biome classes.
-5. **New item icons** come from `res.data`. The game can read that file itself: `new necesse.gfx.res.ResourceFolder(List.of(new GameFileEntry("resources/res.data", file)))`, then `loadBytes(true)` on each entry. Item textures are under `items/`. Some items only have a mob icon (`mobs/icons/`), a logic gate texture (`logic/`), or a held or worn sprite sheet (`player/holditems/`, `player/armor/`). Add new icons to the `images/items.png` atlas and to `data/items.js`.
+4. **Re-export changed data** with the Java exporters in `tools/java/`. They read the game's own registries and classes and write JSON: the registry name lists, map colours, item list, loot tables, preset sets and generation preset set lists. Remap IDs by name (`remap_sets.py`), then write `data/*.js` with `tools/scripts/make_data_js.py`. Biome rules come from the decompiled biome classes (`make_biome_rules.py`).
+5. **New item icons** come from `res.data`. `tools/java/ResDump.java` uses the game's own reader to write every texture out as PNG, and `tools/scripts/build_item_icons.py` builds the atlas. Item textures are under `items/`. Some items only have a mob icon (`mobs/icons/`), a logic gate texture (`logic/`), or a held or worn sprite sheet (`player/holditems/`, `player/armor/`). Add new icons to the `images/items.png` atlas and to `data/items.js`.
 6. **Check it against the real game** (next section).
 7. Update the version wording in the README, in the viewer's top bar ("Updated for Necesse 1.4", in `index.html` and `css/viewer.css`), in the page description meta tags, and on the front page in `Tacitts/tacitts.github.io`.
 
@@ -90,8 +90,8 @@ The aim is that unexplored areas in the viewer match what the game itself genera
 
 Compare tile by tile against the game's own generator:
 
-- **Reference:** a small Java program, run with the new `Necesse.jar`, generates a world from a seed without opening the game. It dumps a rectangle of one layer as text, one line per row, with entries like `tilename|objectname`.
-- **The port:** load the generator files in Node (`require('./js/generator/necesse-gen.js')` and the others, in the same order as `index.html`, with `NMV_DATA` set up). Produce the same rectangle and compare the two.
+- **Reference:** `tools/java/LDump.java`, run with the new `Necesse.jar`, generates a world from a seed without opening the game. It dumps a rectangle of one layer as text, one line per row, with entries like `tilename|objectname`.
+- **The port:** `tools/compare/compare.js` loads the repo's own generator and data files in Node, builds the same rectangle, and lists every tile that differs. `tools/compare/sweep.sh` does both steps for a set of test areas.
 - **Areas to test:** several 128x128 areas on the surface, cave and deep cave, including some with villages and structures. The test world used for 1.4 is seed `LS9oW`.
 - **Target:** 99.5% or better on every area. 1.4 ended at 99.5–100% on the surface, 99.96–99.99% in caves and 99.99–100% in the deep cave.
 - **Differences you can't fix:** grass and trees on the edges of the game's 16x16 regions. Which side keeps a tree depends on which region was generated first, and in the real game that follows the order the player explores. Don't chase these.
@@ -106,6 +106,12 @@ Compare tile by tile against the game's own generator:
 - **A stale minified data file** once kept a fix from reaching the site. Check the data that is actually served.
 - **The game's random number generator is Java's `java.util.Random`.** `GameRandom.nextSeeded(x)` builds a new generator from `nextLong()` and `x`. `getChance(float)` and `getChance(double)` round differently, so match the type the game uses.
 
-## Tools that are not in this repo
+## The tools
 
-The tools used so far were kept outside this repo, in the assistant's own workspace. They were the jar diffing and decompiling steps, the Java exporters, the reference dump program, the Node comparison scripts and the scripts that put the page together. They are described above, so they can be written again. If you rebuild them, keep them out of what GitHub Pages serves, or in a separate folder with a note saying they are development tools.
+The tools for all of this are in [`tools/`](tools/README.md), next to this file:
+
+- **Comparing:** `compare/sweep.sh` and `compare.js` check the viewer against the game.
+- **Reading the game:** the Java reference dump and data exporters.
+- **The rest:** the jar diff, the decompiler and the data conversion scripts.
+
+Each tool runs against your own `Necesse.jar`. The website doesn't use any of them.
