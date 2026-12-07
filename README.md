@@ -25,6 +25,9 @@ Your save is read inside your own browser. It is never uploaded anywhere.
 ## Notes
 - Made for Necesse 1.4. Since 1.4, the game generates every unexplored area the 1.4 way, older worlds included, so the viewer does the same.
 
+## Working on it
+See [MAINTAINING.md](MAINTAINING.md) for how the project fits together and how to update it for a new Necesse version.
+
 ## How the code is laid out
 | Path | What it is |
 |---|---|
