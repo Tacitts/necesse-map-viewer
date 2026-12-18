@@ -928,7 +928,9 @@
       return function () { return true; };
     }
     CaveRegion.prototype.gpCanApply = function (key, e, t, x, y) {
-      if (x < this.x0 || y < this.y0 || x + t.w > this.x0 + this.w || y + t.h > this.y0 + this.h) return false;
+      // WorldPresetTester.canApply checks against inclusive endTileX/Y (= start + 1023), while gpTileFromRegion
+      // keeps the upper bound at start + 1024 - w so getIntBetween matches the game's exact RNG range.
+      if (x < this.x0 || y < this.y0 || x + t.w >= this.x0 + this.w || y + t.h >= this.y0 + this.h) return false;
       for (var i = 0; i < t.p.length; i++) {
         var q = t.p[i], f = gpTest(this, key, e.b, q[4]);
         var ax = x + Math.min(q[0], q[2]), ay = y + Math.min(q[1], q[3]), w = Math.abs(q[2] - q[0]) + 1, h = Math.abs(q[3] - q[1]) + 1;
