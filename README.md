@@ -22,12 +22,6 @@ Your save is read inside your own browser. It is never uploaded anywhere.
 ## Found a problem?
 [Report it here](https://github.com/Tacitts/necesse-map-viewer/issues/new) (a GitHub account is needed), or use **Report a problem** at the top right of the viewer, which fills in your browser and where you were looking on the map. Say what you expected to see, and include the x and y from the bar at the bottom if it is about one spot on the map.
 
-## Notes
-- Made for Necesse 1.4.1. Since 1.4, the game generates every unexplored area the 1.4 way, older worlds included, so the viewer does the same.
-
-## Working on it
-See [maintaining/MAINTAINING.md](maintaining/MAINTAINING.md) for how the project fits together and how to update it for a new Necesse version.
-
 ## How the code is laid out
 | Path | What it is |
 |---|---|
