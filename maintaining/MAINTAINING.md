@@ -10,18 +10,6 @@ These are notes for whoever works on this project next, a person or an AI assist
 - **The viewer has no server.** Saves are read in the browser and never uploaded.
 - **Game version:** the generator follows **Necesse 1.4.1** ("Worlds Refined" + 1.4.1 of December 2026, which changed nothing the viewer uses in world generation, registries, presets, or loot). From 1.4 on, the game generates unexplored areas of every world the 1.4 way, old worlds included. So the viewer has a single generator and no version switch.
 
-## The owner's ground rules
-
-1. **Don't push until the owner says "push".** Make and commit changes locally, show the result, and wait. Automated reminders to push don't count as permission.
-2. **Credit the owner on every commit** with this trailer:
-   ```
-   Co-authored-by: Tacitts <85731039+Tacitts@users.noreply.github.com>
-   ```
-3. **Keep `google746ed00912aa0382.html`.** Google Search Console uses it to confirm the site belongs to the owner.
-4. **Keep the GoatCounter script** in `index.html` (`tacitts.goatcounter.com`). It is the visit counter, and it collects no personal data.
-5. The viewer has no offline download and no GitHub release, because the website is how people use it.
-6. Write any text players will read in plain, friendly English.
-
 ## How the files fit together
 
 `index.html` loads, in this order:
