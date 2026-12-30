@@ -45,4 +45,7 @@ See [maintaining/MAINTAINING.md](maintaining/MAINTAINING.md) for how the project
 | `images/` | Item icons and the site icons. |
 
 The site needs to be served over the web (as GitHub Pages does), because the background workers load the generator files; opening `index.html` from a downloaded copy of the repository will not work.
- 
+
+## AI disclosure
+This project was built with the help of AI coding tools. Generated code and data are checked against Necesse's own world generator.
+
